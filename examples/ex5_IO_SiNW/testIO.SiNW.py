@@ -130,7 +130,8 @@ what = 'surface+coverage'
 # what = 'surface'
 DEP3Dfile = rundir+f'/I000000{Niter}.{what}.DEP3D.xyz'
 newfile = rundir+f'/I000000{Niter}.{what}.xyz'
-analyze.export_xyz(xyzfile, newfile, alat=mpclass.KMC_sf, what=what, DEP3Dfile=DEP3Dfile)
+alat_cubic = mpclass.KMC_sf*12
+analyze.export_xyz(xyzfile, newfile, alat=alat_cubic, what=what, DEP3Dfile=DEP3Dfile)
 
 
 
