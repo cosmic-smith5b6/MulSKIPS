@@ -1171,8 +1171,7 @@ def get_phases_from_mulskips(rundirname, tstep,
 
 # ----------------------------------------------------------------------------------
 
-
-def get_XGeS_from_mulskips(rundirname, tstep, 
+def get_XGeS_from_mulskips(rundirname, XGeS_tmp, tstep, 
     cell_map, rank_map, wall_map, V, dofmap, comm,
     alat, xBox0, yBox0, zBox0, lenx, leny, lenz,
     coofilename=None, driver=None):
@@ -1216,9 +1215,9 @@ def get_XGeS_from_mulskips(rundirname, tstep,
     # Loop over cells, get relative dofs and cumulate value reading from superlattice
     # Note: dofs can belong to multiple cells.
     t0 = time.time()
-    # Initialize new fem vector of zeros 
-    XGeS_tmp = Function(V)
-    XGeS_tmp.assign(Constant(0.0))    
+    # Initialize new fem vector (should not be zeros! But a previously defined Function, to keep possible XGeS user-defined gradients extending beyond KMC box size!
+    #XGeS_tmp = Function(V)
+    #XGeS_tmp.assign(Constant(0.0))    
     XGeS_tmp_array = XGeS_tmp.vector().get_local()
 
     # Find unique cell indices in cell_map which correspond to the KMC box 
@@ -1265,8 +1264,8 @@ def get_XGeS_from_mulskips(rundirname, tstep,
     # As an alternative, the block below works also for MPI, and it is fast!
     rank_map_flat = rank_map.ravel()
     
-    tmp_array_Ge = XGeS_tmp_array.copy()
-    tmp_array_Si = XGeS_tmp_array.copy()
+    tmp_array_Ge = np.zeros(np.shape(XGeS_tmp_array))
+    tmp_array_Si = tmp_array_Ge.copy()
     for izj in KMCnotwall:
         if MPI.rank(comm) == rank_map_flat[izj]:
             if value_latt_flat[izj] == 1:
@@ -1301,6 +1300,7 @@ def get_XGeS_from_mulskips(rundirname, tstep,
     MPI.barrier(comm)
 
     return XGeS_tmp
+
 
 # ----------------------------------------------------------------------------------
 
